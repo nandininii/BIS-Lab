@@ -1,0 +1,61 @@
+import numpy as np
+
+# User requirements
+required = np.array([20, 30, 25, 25])
+total = 100
+
+# Fitness function
+def fitness(x):
+    return np.sum((x - required)**2)
+
+# Initialize particles
+particles = np.random.uniform(10, 40, (10, 4))
+particles = particles / particles.sum(axis=1)[:, None] * total
+
+velocity = np.zeros((10, 4))
+
+pbest = particles.copy()
+pbest_score = np.array([fitness(p) for p in particles])
+
+gbest = pbest[np.argmin(pbest_score)].copy()
+
+# PSO parameters
+w = 0.5
+c1 = 1.5
+c2 = 1.5
+
+# PSO iterations
+for t in range(100):
+
+    for i in range(10):
+
+        r1, r2 = np.random.rand(2)
+
+        velocity[i] = (
+            w * velocity[i]
+            + c1 * r1 * (pbest[i] - particles[i])
+            + c2 * r2 * (gbest - particles[i])
+        )
+
+        particles[i] += velocity[i]
+
+        # Maintain total bandwidth
+        particles[i] = np.maximum(particles[i], 0)
+        particles[i] = particles[i] / particles[i].sum() * total
+
+        score = fitness(particles[i])
+
+        if score < pbest_score[i]:
+            pbest[i] = particles[i].copy()
+            pbest_score[i] = score
+
+    gbest = pbest[np.argmin(pbest_score)].copy()
+
+# Display result
+print("Optimal Bandwidth Allocation")
+
+for i in range(4):
+    print("User", i+1, ":", round(gbest[i], 2))
+
+print("Total Bandwidth:", round(sum(gbest), 2))
+print("Fitness:", round(fitness(gbest), 4))
