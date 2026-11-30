@@ -1,0 +1,31 @@
+import random
+
+# Distance between cities
+dist = [
+    [0, 10, 15, 20],
+    [10, 0, 35, 25],
+    [15, 35, 0, 30],
+    [20, 25, 30, 0]
+]
+
+cities = ['A', 'B', 'C', 'D']
+best_route = None
+best_distance = float('inf')
+
+# Run the algorithm
+for ant in range(10):
+    route = [0] + random.sample([1, 2, 3], 3) + [0]
+
+    distance = sum(
+        dist[route[i]][route[i+1]]
+        for i in range(4)
+    )
+
+    if distance < best_distance:
+        best_distance = distance
+        best_route = route
+
+# Display result
+print("Best Route:")
+print(" -> ".join(cities[i] for i in best_route))
+print("Shortest Distance:", best_distance)
