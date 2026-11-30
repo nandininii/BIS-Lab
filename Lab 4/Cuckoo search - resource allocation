@@ -1,0 +1,49 @@
+import random
+
+# Productivity function
+def fitness(n):
+    x, y, z = n
+    return (10*x-x**2) + (12*y-y**2) + (8*z-0.5*z**2)
+
+# Initialize nests
+nests = []
+
+for i in range(5):
+    x = random.randint(0, 10)
+    y = random.randint(0, 10-x)
+    z = 10-x-y
+    nests.append([x, y, z])
+
+pa = 0.25
+iterations = 3
+
+# Cuckoo Search
+for t in range(iterations):
+
+    for i in range(5):
+        new = nests[i].copy()
+
+        # Transfer one employee between departments
+        a, b = random.sample(range(3), 2)
+
+        if new[a] > 0:
+            new[a] -= 1
+            new[b] += 1
+
+        if fitness(new) > fitness(nests[i]):
+            nests[i] = new
+
+    # Abandon nests
+    for i in range(5):
+        if random.random() < pa:
+            x = random.randint(0, 10)
+            y = random.randint(0, 10-x)
+            z = 10-x-y
+            nests[i] = [x, y, z]
+
+# Find best allocation
+best = max(nests, key=fitness)
+
+print("Best Allocation:", best)
+print("Employees in X, Y, Z:", best)
+print("Maximum Productivity:", fitness(best))
